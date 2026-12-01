@@ -8,7 +8,7 @@ if (!interactive()) {
   )
 }
 # Add here any additional files/directories the app needs
-app_files = c(
+app_files <- c(
   "app.R",
   "DESCRIPTION",
   "NAMESPACE",
@@ -16,5 +16,10 @@ app_files = c(
   "inst/"
 )
 rsconnect::deployApp(
-  appName = "ShinyCICD", appFiles = app_files, forceUpdate = TRUE
+  appName = "ShinyCICD",
+  appFiles = app_files,
+  forceUpdate = TRUE,
+  # bypass renv.lock and let rsconnect lock runtime dependencies only
+  # (at the versions currently installed, restored from the lockfile)
+  dependencyResolution = "library"
 )
