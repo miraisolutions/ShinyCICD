@@ -1,10 +1,10 @@
 # deploy/deploy-shinyapps.R
 # usethis::use_build_ignore("deploy")
 if (!interactive()) {
-  rsconnect::setAccountInfo(
-    Sys.getenv("SHINYAPPS_ACCOUNT"),
-    Sys.getenv("SHINYAPPS_TOKEN"),
-    Sys.getenv("SHINYAPPS_SECRET")
+  rsconnect::connectCloudClientCredentials(
+    clientId = Sys.getenv("CONNECT_CLOUD_CLIENT_ID"),
+    clientSecret = Sys.getenv("CONNECT_CLOUD_CLIENT_SECRET"),
+    account = Sys.getenv("CONNECT_CLOUD_ACCOUNT")
   )
 }
 # Add here any additional files/directories the app needs
@@ -15,8 +15,13 @@ app_files <- c(
   "R/",
   "inst/"
 )
+# Determine the ID of an existing deployment if one exists
+app_name <- "ShinyCICD"
+app_id <- rsconnect::applications() |> subset(name == app_name, id, drop = TRUE)
+app_id <- if (length(app_id) == 0) NULL else app_id
 rsconnect::deployApp(
-  appName = "ShinyCICD",
+  appName = app_name,
+  appId = app_id,
   appFiles = app_files,
   forceUpdate = TRUE,
   # bypass renv.lock and let rsconnect lock runtime dependencies only
